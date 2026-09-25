@@ -12,66 +12,68 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      # 1. Récupération du projet
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      # 2. Node.js compatible avec Expo SDK 57
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: "22.13.1"
 
-      # 3. Installation des dépendances
-      # npm install est utilisé car package-lock.json
-      # n'est pas encore présent dans le dépôt.
       - name: Install dependencies
         run: npm install
 
-      # 4. Vérification du projet Expo
+      # Aligne automatiquement React, React Native,
+      # Expo Status Bar, TypeScript, etc. avec Expo SDK 57
+      - name: Fix Expo SDK dependencies
+        run: npx expo install --fix
+
+      # Affiche les versions réellement utilisées
+      - name: Show installed versions
+        run: |
+          npm list expo || true
+          npm list react || true
+          npm list react-native || true
+          npm list expo-status-bar || true
+          npm list typescript || true
+
+      # Vérification Expo
       - name: Expo Doctor
         run: npx expo-doctor@latest
 
-      # 5. Génération du projet Android natif
+      # Génération du projet Android
       - name: Generate Android project
         run: npx expo prebuild --platform android --clean
 
-      # 6. Installation de Java
       - name: Setup Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: "17"
 
-      # 7. Autoriser l'exécution de Gradle
       - name: Make Gradle executable
         run: chmod +x android/gradlew
 
-      # 8. Vérification de Gradle
       - name: Check Gradle
         working-directory: android
         run: ./gradlew --version
 
-      # 9. Construction de l'APK Release
       - name: Build Release APK
         working-directory: android
         run: ./gradlew assembleRelease
 
-      # 10. Construction de l'AAB Release
       - name: Build Release AAB
         working-directory: android
         run: ./gradlew bundleRelease
 
-      # 11. Afficher les fichiers produits
-      - name: Show Android build outputs
+      - name: Show build outputs
         run: |
-          echo "APK:"
-          find android/app/build/outputs/apk -type f -name "*.apk" || true
+          echo "=== APK ==="
+          find android/app/build/outputs -type f -name "*.apk" || true
 
-          echo "AAB:"
-          find android/app/build/outputs/bundle -type f -name "*.aab" || true
+          echo "=== AAB ==="
+          find android/app/build/outputs -type f -name "*.aab" || true
 
-      # 12. Sauvegarder l'APK dans GitHub Actions
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
@@ -80,7 +82,6 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
-      # 13. Sauvegarder l'AAB dans GitHub Actions
       - name: Upload AAB
         uses: actions/upload-artifact@v4
         with:
