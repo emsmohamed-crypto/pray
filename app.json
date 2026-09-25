@@ -1,0 +1,25 @@
+{
+  "expo": {
+    "name": "Petit Pas vers la Prière",
+    "slug": "petit-pas-priere",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "splash": {
+      "backgroundColor": "#F7F3EA"
+    },
+    "ios": {
+      "supportsTablet": true
+    },
+    "android": {
+      "package": "com.petipaspriere.app",
+      "versionCode": 1,
+      "adaptiveIcon": {
+        "backgroundColor": "#F7F3EA"
+      }
+    },
+    "web": {
+      "bundler": "metro"
+    }
+  }
+}
