@@ -137,7 +137,6 @@ export const prayerSteps: LessonStep[] = [
     id: 'salat-10',
     title: 'Le tachahhoud',
     text: 'Quand vient le moment du tachahhoud, je m’assois et je récite les paroles apprises.',
-    helper: 'Le texte complet peut être écouté depuis le bouton audio de l’écran.',
     illustrationKey: 'tashahhud'
   },
   {

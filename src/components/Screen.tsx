@@ -1,0 +1,2 @@
+import React from 'react'; import { SafeAreaView } from 'react-native-safe-area-context'; import { StyleSheet, ViewStyle } from 'react-native'; import { theme } from '../theme/theme';
+export function Screen({children,style}:{children:React.ReactNode;style?:ViewStyle}){return <SafeAreaView edges={['top','bottom']} style={[styles.root,style]}>{children}</SafeAreaView>}; const styles=StyleSheet.create({root:{flex:1,backgroundColor:theme.colors.background}});

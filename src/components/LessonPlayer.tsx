@@ -1,43 +1,9 @@
-import React, { useState } from 'react';
-import { View, Text, StyleSheet, ScrollView } from 'react-native';
-import { LessonStep } from '../types';
-import { theme } from '../theme/theme';
-import { IllustrationCard } from './IllustrationCard';
-import { PrimaryButton } from './PrimaryButton';
-
-export function LessonPlayer({ title, steps, onDone }: { title: string; steps: LessonStep[]; onDone: () => void }) {
-  const [index, setIndex] = useState(0);
-  const step = steps[index];
-  const last = index === steps.length - 1;
-
-  return (
-    <ScrollView contentContainerStyle={styles.container}>
-      <Text style={styles.kicker}>{title}</Text>
-      <Text style={styles.progress}>Étape {index + 1} / {steps.length}</Text>
-      <View style={styles.track}><View style={[styles.fill, { width: `${((index + 1) / steps.length) * 100}%` }]} /></View>
-      <IllustrationCard illustrationKey={step.illustrationKey} />
-      <Text style={styles.title}>{step.title}</Text>
-      <Text style={styles.text}>{step.text}</Text>
-      {step.helper ? <Text style={styles.helper}>{step.helper}</Text> : null}
-      {step.arabic ? <Text style={styles.arabic}>{step.arabic}</Text> : null}
-      {step.transliteration ? <Text style={styles.translit}>{step.transliteration}</Text> : null}
-      {step.repeat ? <Text style={styles.repeat}>À répéter : {step.repeat} fois</Text> : null}
-      <PrimaryButton label={last ? 'Terminer le module' : 'Étape suivante'} onPress={() => last ? onDone() : setIndex(index + 1)} />
-      {index > 0 ? <PrimaryButton label="Étape précédente" secondary onPress={() => setIndex(index - 1)} /> : null}
-    </ScrollView>
-  );
-}
-
-const styles = StyleSheet.create({
-  container: { padding: theme.spacing.lg, backgroundColor: theme.colors.background, flexGrow: 1 },
-  kicker: { fontSize: 14, color: theme.colors.primaryDark, fontWeight: '800', marginTop: 18 },
-  progress: { color: theme.colors.muted, marginTop: 6, marginBottom: 8 },
-  track: { height: 8, backgroundColor: '#DEE9E6', borderRadius: 8, overflow: 'hidden', marginBottom: 22 },
-  fill: { height: 8, backgroundColor: theme.colors.secondary },
-  title: { fontSize: 28, lineHeight: 34, fontWeight: '800', color: theme.colors.text },
-  text: { fontSize: 18, lineHeight: 27, color: theme.colors.text, marginTop: 12 },
-  helper: { fontSize: 15, lineHeight: 22, color: theme.colors.muted, marginTop: 10 },
-  arabic: { fontSize: 30, lineHeight: 48, textAlign: 'right', marginTop: 22, color: theme.colors.primaryDark },
-  translit: { fontSize: 17, fontStyle: 'italic', marginTop: 8, color: theme.colors.text },
-  repeat: { marginTop: 10, fontWeight: '700', color: theme.colors.primaryDark }
-});
+import React,{useEffect,useRef,useState} from 'react'; import { Alert,Animated,Pressable,ScrollView,StyleSheet,Text,View } from 'react-native'; import { NativeStackScreenProps } from '@react-navigation/native-stack'; import { LessonStep,ModuleId,RootStackParamList } from '../types'; import { theme } from '../theme/theme'; import { IllustrationCard } from './IllustrationCard'; import { PrimaryButton } from './PrimaryButton'; import { AppHeader } from './AppHeader'; import { Screen } from './Screen'; import { AudioButtons } from './AudioButton'; import { useApp } from '../context/AppContext';
+type Props={title:string;steps:LessonStep[];module:ModuleId;navigation:NativeStackScreenProps<RootStackParamList>['navigation']};
+export function LessonPlayer({title,steps,module,navigation}:Props){const [index,setIndex]=useState(0);const scroll=useRef<ScrollView>(null);const fade=useRef(new Animated.Value(1)).current;const {markStep,completeModule,reduceMotion}=useApp();const step=steps[index];const last=index===steps.length-1;
+useEffect(()=>{markStep(module,step.id);scroll.current?.scrollTo({y:0,animated:false});if(!reduceMotion){fade.setValue(0);Animated.timing(fade,{toValue:1,duration:220,useNativeDriver:true}).start()}},[index]);
+const quit=()=>Alert.alert('Quitter la leçon ?','Ta progression déjà vue sera conservée.',[{text:'Continuer',style:'cancel'},{text:'Quitter',style:'destructive',onPress:()=>navigation.goBack()}]);
+useEffect(()=>navigation.addListener('beforeRemove',e=>{if(index===0||last)return;e.preventDefault();Alert.alert('Quitter la leçon ?','Ta progression déjà vue sera conservée.',[{text:'Continuer',style:'cancel'},{text:'Quitter',style:'destructive',onPress:()=>navigation.dispatch(e.data.action)}])}),[navigation,index,last]);
+const next=()=>{if(last){completeModule(module);navigation.replace('ModuleComplete',{module,title})}else setIndex(v=>v+1)};
+return <Screen><AppHeader title={title} onBack={index>0?quit:()=>navigation.goBack()}/><ScrollView ref={scroll} contentContainerStyle={s.container}><Text style={s.progress}>Étape {index+1} / {steps.length}</Text><View style={s.track}><View style={[s.fill,{width:`${((index+1)/steps.length)*100}%`}]}/></View><View style={s.dots}>{steps.map((x,i)=><Pressable key={x.id} accessibilityRole="button" accessibilityLabel={`Aller à l’étape ${i+1}`} onPress={()=>setIndex(i)} style={[s.dot,i===index&&s.dotActive]}/>)}</View><Animated.View style={{opacity:fade}}><IllustrationCard illustrationKey={step.illustrationKey} title={step.title}/><Text style={s.title}>{step.title}</Text><Text style={s.text}>{step.text}</Text>{step.helper?<Text style={s.helper}>{step.helper}</Text>:null}{step.arabic?<Text style={s.arabic}>{step.arabic}</Text>:null}{step.transliteration?<Text style={s.translit}>{step.transliteration}</Text>:null}{step.repeat?<Text style={s.repeat}>À répéter : {step.repeat} fois</Text>:null}<AudioButtons id={step.id}/></Animated.View><PrimaryButton label={last?'Terminer le module':'Étape suivante'} onPress={next}/>{index>0?<PrimaryButton label="Étape précédente" secondary onPress={()=>setIndex(v=>v-1)}/>:null}</ScrollView></Screen>}
+const s=StyleSheet.create({container:{padding:20,paddingBottom:36},progress:{fontSize:16,color:theme.colors.muted,marginBottom:8},track:{height:8,backgroundColor:'#DEE9E6',borderRadius:8,overflow:'hidden'},fill:{height:8,backgroundColor:theme.colors.secondary},dots:{flexDirection:'row',justifyContent:'center',gap:7,flexWrap:'wrap',marginVertical:16},dot:{width:18,height:18,borderRadius:9,backgroundColor:'#D6DFDC'},dotActive:{backgroundColor:theme.colors.primaryDark},title:{fontSize:28,lineHeight:34,fontWeight:'900',color:theme.colors.text},text:{fontSize:18,lineHeight:28,color:theme.colors.text,marginTop:12},helper:{fontSize:16,lineHeight:24,color:theme.colors.muted,marginTop:10},arabic:{fontSize:32,lineHeight:52,textAlign:'right',writingDirection:'rtl',marginTop:20,color:theme.colors.primaryDark},translit:{fontSize:17,fontStyle:'italic',marginTop:8,color:theme.colors.text},repeat:{fontSize:16,marginTop:10,fontWeight:'800',color:theme.colors.primaryDark}});

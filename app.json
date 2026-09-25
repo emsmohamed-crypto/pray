@@ -2,16 +2,36 @@
   "expo": {
     "name": "Petit Pas vers la Prière",
     "slug": "petit-pas-priere",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "orientation": "portrait",
     "userInterfaceStyle": "light",
+    "icon": "./assets/app/icon.png",
+    "plugins": [
+      [
+        "expo-audio",
+        {
+          "recordAudioAndroid": false,
+          "enableBackgroundRecording": false,
+          "enableBackgroundPlayback": false
+        }
+      ],
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#F7F3EA",
+          "image": "./assets/app/splash-icon.png",
+          "imageWidth": 180,
+          "resizeMode": "contain"
+        }
+      ]
+    ],
     "ios": {
       "supportsTablet": true
     },
     "android": {
-      "package": "com.petipaspriere.app",
-      "versionCode": 1,
+      "package": "com.petitpaspriere.app",
       "adaptiveIcon": {
+        "foregroundImage": "./assets/app/adaptive-foreground.png",
         "backgroundColor": "#F7F3EA"
       }
     },

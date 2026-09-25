@@ -1,8 +1,8 @@
 import React from 'react';
-import { Image, StyleSheet, View } from 'react-native';
+import { Image, StyleSheet, Text, View } from 'react-native';
 import { theme } from '../theme/theme';
 
-const illustrations: Record<string, any> = {
+const illustrations: Record<string, number> = {
   intention: require('../../assets/illustrations/wudu-intention.png'),
   hands: require('../../assets/illustrations/wudu-hands.png'),
   mouth: require('../../assets/illustrations/wudu-mouth.png'),
@@ -27,22 +27,45 @@ const illustrations: Record<string, any> = {
   'after-prayer': require('../../assets/illustrations/prayer-after-prayer.png'),
 };
 
-export function IllustrationCard({ illustrationKey }: { illustrationKey: string }) {
+export function IllustrationCard({ illustrationKey, title }: { illustrationKey: string; title: string }) {
   const source = illustrations[illustrationKey];
+
   return (
-    <View style={styles.box} accessibilityLabel={`Illustration ${illustrationKey}`}>
-      {source ? <Image source={source} style={styles.image} resizeMode="cover" /> : null}
+    <View style={styles.box}>
+      {source ? (
+        <Image
+          source={source}
+          style={styles.image}
+          resizeMode="contain"
+          accessible
+          accessibilityRole="image"
+          accessibilityLabel={`Illustration de l'étape : ${title}`}
+          accessibilityIgnoresInvertColors
+        />
+      ) : (
+        <View style={styles.placeholder} accessibilityLabel={`Illustration à fournir : ${title}`}>
+          <Text style={styles.icon}>✦</Text>
+          <Text style={styles.placeholderTitle}>{title}</Text>
+          <Text style={styles.note}>Illustration HD à fournir</Text>
+        </View>
+      )}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   box: {
-    height: 250,
-    borderRadius: theme.radius.lg,
-    backgroundColor: '#F8F1E5',
+    width: '100%',
+    aspectRatio: 1024 / 720,
+    maxHeight: 360,
+    borderRadius: 28,
+    backgroundColor: '#F7F3EA',
     overflow: 'hidden',
-    marginBottom: theme.spacing.lg,
+    marginBottom: 20,
   },
   image: { width: '100%', height: '100%' },
+  placeholder: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24 },
+  icon: { fontSize: 52, color: theme.colors.primary },
+  placeholderTitle: { fontSize: 22, fontWeight: '900', color: theme.colors.text, textAlign: 'center', marginTop: 8 },
+  note: { fontSize: 16, color: theme.colors.muted, marginTop: 8 },
 });

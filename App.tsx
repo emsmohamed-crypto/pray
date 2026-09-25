@@ -1,27 +1,4 @@
-import React, { useState } from 'react';
-import { StatusBar } from 'expo-status-bar';
-import { View } from 'react-native';
-import { ScreenKey } from './src/types';
-import { HomeScreen } from './src/screens/HomeScreen';
-import { LessonPlayer } from './src/components/LessonPlayer';
-import { ablutionSteps, prayerSteps } from './src/data/content';
-import { FivePrayersScreen } from './src/screens/FivePrayersScreen';
-import { QuizScreen } from './src/screens/QuizScreen';
-import { GamesScreen, ParentsScreen, ProgressScreen } from './src/screens/SimpleScreens';
-
-export default function App() {
-  const [screen, setScreen] = useState<ScreenKey>('home');
-  const [lastScore, setLastScore] = useState<number | null>(null);
-  const home = () => setScreen('home');
-
-  let body = <HomeScreen go={setScreen} />;
-  if (screen === 'ablutions') body = <LessonPlayer title="Mes ablutions pas à pas" steps={ablutionSteps} onDone={home} />;
-  if (screen === 'prayer') body = <LessonPlayer title="J’apprends la prière" steps={prayerSteps} onDone={home} />;
-  if (screen === 'fivePrayers') body = <FivePrayersScreen onBack={home} />;
-  if (screen === 'games') body = <GamesScreen onQuiz={() => setScreen('quiz')} onBack={home} />;
-  if (screen === 'quiz') body = <QuizScreen onFinish={(score) => { setLastScore(score); setScreen('progress'); }} />;
-  if (screen === 'progress') body = <ProgressScreen lastScore={lastScore} onBack={home} />;
-  if (screen === 'parents') body = <ParentsScreen onBack={home} />;
-
-  return <View style={{ flex: 1 }}><StatusBar style="dark" />{body}</View>;
-}
+import React from 'react';import {ActivityIndicator,View} from 'react-native';import {NavigationContainer} from '@react-navigation/native';import {createNativeStackNavigator} from '@react-navigation/native-stack';import {SafeAreaProvider} from 'react-native-safe-area-context';import {StatusBar} from 'expo-status-bar';import {AppProvider,useApp} from './src/context/AppContext';import {RootStackParamList} from './src/types';import {LandingScreen} from './src/screens/LandingScreen';import {MenuScreen} from './src/screens/MenuScreen';import {LessonPlayer} from './src/components/LessonPlayer';import {ablutionSteps,prayerSteps} from './src/data/content';import {FivePrayersScreen} from './src/screens/FivePrayersScreen';import {GamesScreen,ParentsScreen,ProgressScreen} from './src/screens/SimpleScreens';import {QuizScreen} from './src/screens/QuizScreen';import {ModuleCompleteScreen} from './src/screens/ModuleCompleteScreen';
+const Stack=createNativeStackNavigator<RootStackParamList>();
+function Routes(){const {ready,landingSeen}=useApp();if(!ready)return <View style={{flex:1,alignItems:'center',justifyContent:'center'}}><ActivityIndicator/></View>;return <NavigationContainer><Stack.Navigator initialRouteName={landingSeen?'Menu':'Landing'} screenOptions={{headerShown:false}}><Stack.Screen name="Landing" component={LandingScreen}/><Stack.Screen name="Menu" component={MenuScreen}/><Stack.Screen name="Ablutions">{p=><LessonPlayer {...p} title="Mes ablutions pas à pas" steps={ablutionSteps} module="ablutions"/>}</Stack.Screen><Stack.Screen name="Prayer">{p=><LessonPlayer {...p} title="J’apprends la prière" steps={prayerSteps} module="prayer"/>}</Stack.Screen><Stack.Screen name="FivePrayers" component={FivePrayersScreen}/><Stack.Screen name="Games" component={GamesScreen}/><Stack.Screen name="Quiz" component={QuizScreen}/><Stack.Screen name="Progress" component={ProgressScreen}/><Stack.Screen name="Parents" component={ParentsScreen}/><Stack.Screen name="ModuleComplete" component={ModuleCompleteScreen}/></Stack.Navigator></NavigationContainer>}
+export default function App(){return <SafeAreaProvider><AppProvider><StatusBar style="dark"/><Routes/></AppProvider></SafeAreaProvider>}

@@ -1,18 +1,2 @@
-import React from 'react';
-import { Pressable, Text, StyleSheet } from 'react-native';
-import { theme } from '../theme/theme';
-
-export function PrimaryButton({ label, onPress, secondary = false }: { label: string; onPress: () => void; secondary?: boolean }) {
-  return (
-    <Pressable onPress={onPress} style={[styles.button, secondary && styles.secondary]}>
-      <Text style={[styles.label, secondary && styles.secondaryLabel]}>{label}</Text>
-    </Pressable>
-  );
-}
-
-const styles = StyleSheet.create({
-  button: { backgroundColor: theme.colors.primaryDark, paddingVertical: 15, paddingHorizontal: 20, borderRadius: 18, alignItems: 'center', marginTop: 10 },
-  secondary: { backgroundColor: '#E6EFED' },
-  label: { color: '#fff', fontSize: 16, fontWeight: '700' },
-  secondaryLabel: { color: theme.colors.primaryDark }
-});
+import React from 'react'; import { Pressable,Text,StyleSheet } from 'react-native'; import { theme } from '../theme/theme';
+export function PrimaryButton({label,onPress,secondary=false}:{label:string;onPress:()=>void;secondary?:boolean}){return <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} style={({pressed})=>[s.button,secondary&&s.secondary,pressed&&s.pressed]}><Text style={[s.label,secondary&&s.secondaryLabel]}>{label}</Text></Pressable>}; const s=StyleSheet.create({button:{minHeight:52,backgroundColor:theme.colors.primaryDark,paddingHorizontal:20,borderRadius:18,alignItems:'center',justifyContent:'center',marginTop:10},secondary:{backgroundColor:'#E6EFED'},pressed:{opacity:.8},label:{color:'#fff',fontSize:17,fontWeight:'800'},secondaryLabel:{color:theme.colors.primaryDark}});
