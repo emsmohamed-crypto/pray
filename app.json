@@ -23,7 +23,9 @@
           "imageWidth": 180,
           "resizeMode": "contain"
         }
-      ]
+      ],
+      "expo-asset",
+      "expo-status-bar"
     ],
     "ios": {
       "supportsTablet": true
