@@ -2,7 +2,7 @@
   "expo": {
     "name": "Petit Pas vers la Prière",
     "slug": "petit-pas-priere",
-    "version": "1.1.0",
+    "version": "1.2.0",
     "orientation": "portrait",
     "userInterfaceStyle": "light",
     "icon": "./assets/app/icon.png",
@@ -10,6 +10,7 @@
       [
         "expo-audio",
         {
+          "microphonePermission": false,
           "recordAudioAndroid": false,
           "enableBackgroundRecording": false,
           "enableBackgroundPlayback": false
@@ -23,19 +24,34 @@
           "imageWidth": 180,
           "resizeMode": "contain"
         }
-      ],
-      "expo-asset",
-      "expo-status-bar"
+      ]
     ],
     "ios": {
       "supportsTablet": true
     },
     "android": {
       "package": "com.petitpaspriere.app",
+      "blockedPermissions": [
+        "android.permission.SYSTEM_ALERT_WINDOW",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.INTERNET",
+        "android.permission.ACCESS_NETWORK_STATE",
+        "android.permission.WAKE_LOCK",
+        "android.permission.VIBRATE",
+        "android.permission.RECORD_AUDIO",
+        "android.permission.FOREGROUND_SERVICE",
+        "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK",
+        "android.permission.FOREGROUND_SERVICE_MICROPHONE",
+        "android.permission.POST_NOTIFICATIONS"
+      ],
       "adaptiveIcon": {
         "foregroundImage": "./assets/app/adaptive-foreground.png",
         "backgroundColor": "#F7F3EA"
-      }
+      },
+      "permissions": [
+        "android.permission.MODIFY_AUDIO_SETTINGS"
+      ]
     },
     "web": {
       "bundler": "metro"
