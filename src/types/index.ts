@@ -47,3 +47,6 @@ export type ProgressState = {
   prayerJourneys: PrayerId[];
   learningDays: string[];
 };
+
+// Compatibilité avec l'ancien écran HomeScreen (navigation actuelle : RootStackParamList).
+export type ScreenKey = 'ablutions' | 'prayer' | 'fivePrayers' | 'games' | 'progress' | 'parents';
