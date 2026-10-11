@@ -28,8 +28,31 @@ const boy: CharacterMap = {
   'after-prayer': require('../../assets/illustrations/boy/prayer-after-prayer.png'),
 };
 
-// Les illustrations fille seront ajoutées au fur et à mesure. Le repli vers l'autre personnage est volontaire.
-const girl: CharacterMap = {};
+// Profil fille : illustrations issues de la planche validée par l'utilisateur.
+const girl: CharacterMap = {
+  intention: require('../../assets/illustrations/girl/wudu-intention.png'),
+  hands: require('../../assets/illustrations/girl/wudu-hands.png'),
+  mouth: require('../../assets/illustrations/girl/wudu-mouth.png'),
+  nose: require('../../assets/illustrations/girl/wudu-nose.png'),
+  face: require('../../assets/illustrations/girl/wudu-face.png'),
+  arms: require('../../assets/illustrations/girl/wudu-arms.png'),
+  head: require('../../assets/illustrations/girl/wudu-head.png'),
+  ears: require('../../assets/illustrations/girl/wudu-ears.png'),
+  feet: require('../../assets/illustrations/girl/wudu-feet.png'),
+  'standing-ready': require('../../assets/illustrations/girl/prayer-standing-ready.png'),
+  takbir: require('../../assets/illustrations/girl/prayer-takbir.png'),
+  qiyam: require('../../assets/illustrations/girl/prayer-qiyam.png'),
+  recitation: require('../../assets/illustrations/girl/prayer-recitation.png'),
+  ruku: require('../../assets/illustrations/girl/prayer-ruku.png'),
+  rise: require('../../assets/illustrations/girl/prayer-rise.png'),
+  sujud: require('../../assets/illustrations/girl/prayer-sujud.png'),
+  'sitting-between': require('../../assets/illustrations/girl/prayer-sitting-between.png'),
+  'sujud-second': require('../../assets/illustrations/girl/prayer-sujud-second.png'),
+  tashahhud: require('../../assets/illustrations/girl/prayer-tashahhud.png'),
+  'final-tashahhud': require('../../assets/illustrations/girl/prayer-final-tashahhud.png'),
+  taslim: require('../../assets/illustrations/girl/prayer-taslim.png'),
+  'after-prayer': require('../../assets/illustrations/girl/prayer-after-prayer.png'),
+};
 
 export function getIllustration(character: CharacterChoice, key: string): ImageSourcePropType | undefined {
   const primary = character === 'girl' ? girl : boy;

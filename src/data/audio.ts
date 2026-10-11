@@ -21,3 +21,7 @@ export const sfx = {
   wrong: require('../../assets/audio/sfx/wrong.wav'),
   complete: require('../../assets/audio/sfx/complete.wav'),
 };
+
+// Compatibilité avec l'ancien composant AudioButton : aucun enregistrement par étape n'est fourni.
+export const stepAudio: Record<string, AudioSource | undefined> = {};
+export const slowStepAudio: Record<string, AudioSource | undefined> = {};

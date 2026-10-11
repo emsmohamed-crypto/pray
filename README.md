@@ -1,50 +1,69 @@
-# Petit Pas vers la Prière — V2
+# Petit Pas vers la Prière — v1.2
 
-Application éducative Expo / React Native TypeScript, hors ligne, sans publicité ni collecte de données.
+Application Expo SDK 57 / React Native / TypeScript destinée aux enfants. Fonctionnement principal hors ligne, sans publicité, sans compte et sans collecte de données.
 
-## Prérequis
-- Node.js 22.13+
-- npm
-- Expo / EAS pour les builds Android
+## Installation
 
-## Installation reproductible
-Le dépôt doit contenir `package-lock.json`. Après une modification volontaire des dépendances, utiliser `npx expo install <paquet>` pour les modules Expo/React Native puis committer le lockfile.
+Prérequis : Node.js 22.13+ et npm.
 
 ```bash
-npm ci
+npm install expo@~57.0.25
+npx expo install @react-native-async-storage/async-storage expo-asset expo-audio expo-build-properties expo-speech expo-splash-screen expo-status-bar expo-system-ui react-native-gesture-handler react-native-safe-area-context react-native-screens
+npm install @react-navigation/native @react-navigation/native-stack
+npx expo install --check
 npx expo-doctor@latest
 npx tsc --noEmit
 npx expo start
 ```
 
-## Build GitHub
-`.github/workflows/android-build.yml` utilise `npm ci`, JDK 17, EAS local et produit :
-- APK preview
-- AAB production
+Après la première installation validée, conserver et committer `package-lock.json`. Le CI utilise uniquement `npm ci`.
 
-Le secret GitHub `EXPO_TOKEN` est requis. Les identifiants/signatures EAS restent hors du dépôt.
+## v1.2
 
-## Audios
-Placer les enregistrements humains dans `assets/audio/steps/` puis décommenter leur mapping dans `src/data/audio.ts` :
-- `wudu-1.mp3`, etc.
-- `salat-5.mp3`, etc.
-- variante lente facultative : `salat-5-slow.mp3`
+- choix local du personnage garçon/fille et prénom facultatif ;
+- narration française via fichier humain prioritaire, sinon `expo-speech` fr-FR ;
+- arabe uniquement via enregistrements humains ;
+- mode automatique avec pause/reprise et vitesse ;
+- parcours des cinq prières construit à partir de `prayerSteps` ;
+- quatre mini-jeux + quiz, étoiles et badges ;
+- série locale de jours d’apprentissage ;
+- espace parents protégé et réglages persistants ;
+- i18n d’interface structurée pour français, anglais et arabe ;
+- permissions Android réseau/stockage/superposition bloquées ;
+- quatre effets sonores WAV originaux générés par synthèse ;
+- anciennes découpes de prière 117×195 retirées du mapping actif.
 
-Aucune synthèse vocale n'est utilisée pour les phrases arabes. Les SFX actuels sont des WAV silencieux provisoires clairement nommés dans `assets/audio/sfx/`.
+## Audio à fournir
+
+Voir `AUDIO_TODO.md`.
+
+- Narration humaine : `assets/audio/narration/fr/<step-id>.mp3`
+- Arabe humain : `assets/audio/arabic/<step-id>.mp3`
+- Mapping : `src/data/audio.ts`
+
+Aucune synthèse vocale n’est utilisée pour le champ arabe.
 
 ## Illustrations
-Les ablutions et les étapes 1–4 de la prière utilisent les illustrations existantes avec `resizeMode="contain"`. Les étapes de prière 5–12 affichent volontairement un placeholder neutre : les images de l'archive sont mal découpées et aucune planche source HD n'est présente dans `assets/source/`.
 
-À fournir : illustrations HD individuelles sans texte incrusté, audios humains validés, effets sonores finaux et icône finale. Les fichiers `assets/app/*.png` sont provisoires.
+Voir `ILLUSTRATIONS_TODO.md`.
 
-## Fonctionnalités V2
-Landing premier lancement, menu principal, navigation native, retour Android contrôlé, leçons avec progression persistante, écran de fin, quiz quittable, badges conditionnels, réglages parents, sons activables, réduction des animations, Safe Area et accessibilité de base.
+- Garçon : `assets/illustrations/boy/`
+- Fille : `assets/illustrations/girl/`
+- Mapping et repli automatique : `src/data/illustrations.ts`
 
-## Contenu religieux
-Les textes religieux existants n'ont pas été réécrits. Ils doivent être relus par la personne qualifiée choisie par l'éditeur avant publication.
+Format cible des scènes : PNG 1024×720 sans texte incrusté.
 
-## Illustrations de prière V2.1
+## Contenu à relire
 
-Les positions de prière à partir du roukoû‘ utilisent maintenant les nouvelles illustrations validées. Les visuels intégrés sont recadrés panneau par panneau sans les bandeaux de texte de la planche, placés sur un canevas 1024×720 et affichés avec `resizeMode="contain"` afin d'éviter le rognage dans l'application.
+Voir `CONTENT_TO_REVIEW.md`. `src/data/content.ts` n’a pas été modifié pour la v1.2.
 
-La planche maîtresse est conservée dans `assets/source/prayer-illustrations-master.png`. Les étapes 1 à 4 conservent leurs illustrations existantes ; les nouvelles positions remplacent les anciens visuels incorrects des étapes suivantes.
+## Builds Android
+
+- `preview` : APK interne, architectures arm64-v8a + armeabi-v7a via configuration conditionnelle `expo-build-properties`.
+- `production` : AAB, cible de publication, sans limitation d’architectures.
+
+Le workflow `.github/workflows/android-build.yml` exécute `npm ci`, Expo Doctor, TypeScript puis les builds EAS locaux.
+
+## Publication
+
+Voir `PLAY_STORE.md` pour le brouillon de fiche, les captures à produire et la préparation « Sécurité des données ».
