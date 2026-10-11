@@ -13,7 +13,9 @@ type Props = { step: LessonStep; autoPlayToken?: string; onNarrationDone?: () =>
 export function StepAudioControls({ step, autoPlayToken, onNarrationDone, onInteraction }: Props) {
   const { sounds, autoSpeed, language } = useApp();
   const [slow, setSlow] = useState(autoSpeed === 'slow');
-  const narrationSource = narrationAudio[step.id];
+  const narrationSource = language === 'fr' ? narrationAudio[step.id] : undefined;
+  // Ne jamais lire le texte français avec une voix arabe ou anglaise.
+  const spokenText = language === 'fr' ? step.text : undefined;
   const arabicSource = arabicAudio[step.id];
   const narrationPlayer = useAudioPlayer(narrationSource ?? null);
   const arabicPlayer = useAudioPlayer(arabicSource ?? null);
@@ -67,9 +69,9 @@ export function StepAudioControls({ step, autoPlayToken, onNarrationDone, onInte
       // car le composant peut être démonté entre les deux appels.
       void narrationPlayer.seekTo(0);
       narrationPlayer.play();
-    } else {
-      Speech.speak(step.text, {
-        language: 'fr-FR',
+    } else if (spokenText) {
+      Speech.speak(spokenText, {
+        language: language === 'ar' ? 'ar-SA' : language === 'en' ? 'en-US' : 'fr-FR',
         rate: isSlow ? 0.72 : 0.85,
         onDone: () => {
           if (!cancelledRef.current) {
@@ -86,8 +88,12 @@ export function StepAudioControls({ step, autoPlayToken, onNarrationDone, onInte
           }
         },
       });
+    } else {
+      // Traduction vocale non disponible : ne pas jouer une narration dans la mauvaise langue.
+      doneRef.current = undefined;
+      if (automatic) onNarrationDone?.();
     }
-  }, [sounds, slow, onNarrationDone, onInteraction, narrationSource, narrationPlayer, arabicPlayer, step.text]);
+  }, [sounds, slow, onNarrationDone, onInteraction, narrationSource, narrationPlayer, arabicPlayer, spokenText, language]);
 
   useEffect(() => {
     if (autoPlayToken) playNarration(autoSpeed === 'slow', true);
@@ -97,7 +103,7 @@ export function StepAudioControls({ step, autoPlayToken, onNarrationDone, onInte
 
   return <View style={s.wrap}>
     <View style={s.row}>
-      <AudioButton label={`🔊 ${translate(language,'listen')}`} onPress={() => playNarration(false)} />
+      {spokenText || narrationSource ? <AudioButton label={`🔊 ${translate(language,'listen')}`} onPress={() => playNarration(false)} /> : null}
       {arabicSource ? <AudioButton label={translate(language,'listenArabic')} onPress={() => {
         onInteraction?.();
         stopAll();
@@ -105,7 +111,7 @@ export function StepAudioControls({ step, autoPlayToken, onNarrationDone, onInte
         void arabicPlayer.seekTo(0);
         arabicPlayer.play();
       }} /> : null}
-      <AudioButton label={`🔁 ${translate(language,'repeat')}`} onPress={() => playNarration(slow)} />
+      {spokenText || narrationSource ? <AudioButton label={`🔁 ${translate(language,'repeat')}`} onPress={() => playNarration(slow)} /> : null}
     </View>
     <Pressable accessibilityRole="button" accessibilityState={{ selected: slow }} accessibilityLabel={translate(language,'slow')} onPress={() => { onInteraction?.(); setSlow(v => !v); }} style={[s.slow, slow && s.slowActive]}>
       <Text style={s.slowText}>🐢 {translate(language,'slow')} {slow ? '✓' : ''}</Text>
